@@ -6,7 +6,7 @@ import dateutil.rrule as daterules
 WEEKDAYS = {
     "Mon": daterules.MO,
     "Tue": daterules.TU,
-    "Wen": daterules.WE,
+    "Wed": daterules.WE,
     "Thu": daterules.TH,
     "Fri": daterules.FR,
 }
@@ -52,21 +52,22 @@ def find_special_date(class_date, special_dates):
     return None
 
 
-def transform_to_special_date_if_applicable(entry, class_date, special_dates):
+def transform_to_special_date_if_applicable(entry, class_date, special_dates, is_praktikum):
     special_date = find_special_date(class_date, special_dates)
     if special_date is not None:
-        entry["cells"][1] = special_date["thema"] if "thema" in special_date else ''
-        entry["cells"][2] = special_date["inhalt"] if "inhalt" in special_date else ''
-        entry["type"] = special_date["type"] if "type" in special_date else None
+        entry["cells"][2 if is_praktikum else 1] = special_date["thema"] if "thema" in special_date else ''
+        entry["cells"][3 if is_praktikum else 2] = special_date["inhalt"] if "inhalt" in special_date else ''
+        if "type" in special_date:
+            entry["type"] = special_date["type"] 
     return entry
 
 
-def export_terminplan_from_dates(class_name, dates, special_dates):
+def export_terminplan_from_dates(class_name, dates, special_dates, is_praktikum):
     terminplan = []
     for class_date in dates:
         entry = transform_to_special_date_if_applicable({
-            "cells": [class_date.isoformat(), '', '']
-        }, class_date, special_dates)
+            "cells": [class_date.isoformat(), '', '', ''] if is_praktikum else [class_date.isoformat(), '', '']
+        }, class_date, special_dates, is_praktikum)
         terminplan.append(entry)
     write_json_file(TARGET_DIR, class_name, terminplan)
 
@@ -77,8 +78,9 @@ def main():
     last_school_day = datetime.fromisoformat(manifest["lastSchoolDay"]).date()
     special_dates = special_dates_list_to_datetime(manifest["specialDates"])
     for klasse in manifest["classes"]:
-        class_dates = generate_all_dates_for_class(first_school_day, last_school_day, manifest["classes"][klasse])
-        export_terminplan_from_dates(klasse, class_dates, special_dates)
+        class_dates = generate_all_dates_for_class(first_school_day, last_school_day, manifest["classes"][klasse]["days"])
+        is_praktikum = manifest["classes"][klasse]["isPraktikum"] if "isPraktikum" in manifest["classes"][klasse] else False
+        export_terminplan_from_dates(klasse, class_dates, special_dates, is_praktikum)
 
 
 if __name__ == "__main__":

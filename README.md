@@ -1,4 +1,4 @@
-# Terminplan Template Generator
+# Semesterplan Template Generator
 A simple template file generator for the [Classrooms _Semesterplan_ component](https://github.com/SilasBerger/teaching-website/tree/main/website/components/Semesterplan).
 
 ## Usage

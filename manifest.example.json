@@ -1,0 +1,45 @@
+{
+    "firstSchoolDay": "2026-02-02",
+    "lastSchoolDay": "2026-07-03",
+    "specialDates": [
+        {
+            "type": "holiday",
+            "dateFrom": "2026-02-09",
+            "dateTo": "2026-02-13",
+            "thema": "Sportferien"
+        },
+        {
+            "dateFrom": "2026-03-12",
+            "inhalt": "xyz abwesend"
+        },
+        {
+            "type": "holiday",
+            "dateFrom": "2026-04-03",
+            "dateTo": "2026-04-17",
+            "thema": "Frühlingsferien"
+        },
+        {
+            "type": "holiday",
+            "dateFrom": "2026-05-14",
+            "dateTo": "2026-05-15",
+            "thema": "Auffahrt"
+        },
+        {
+            "type": "holiday",
+            "dateFrom": "2026-05-25",
+            "thema": "Pfingstmontag"
+        },
+        {
+            "type": "event",
+            "dateFrom": "2026-06-01",
+            "dateTo": "2026-06-04",
+            "thema": "Gesundheitstage",
+            "inhalt": "Sonderstundenplan"
+        }
+    ],
+    "classes": {
+        "24Ga": ["Mon"],
+        "25Gk": ["Tue", "Fri"],
+        "25Fd": ["Wed", "Thu"]
+    }
+}

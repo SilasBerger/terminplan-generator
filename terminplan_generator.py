@@ -2,6 +2,7 @@ import json
 import os
 from datetime import datetime
 import dateutil.rrule as daterules
+from pathlib import Path
 
 WEEKDAYS = {
     "Mon": daterules.MO,
@@ -11,7 +12,7 @@ WEEKDAYS = {
     "Fri": daterules.FR,
 }
 
-TARGET_DIR = "./output/"
+TARGET_DIR = Path("./output/")
 
 
 def load_manifest():
@@ -35,9 +36,9 @@ def generate_all_dates_for_class(first_school_day, last_school_day, class_days_r
     return [d.date() for d in daterules.rrule(freq=daterules.WEEKLY, byweekday=class_days, dtstart=first_school_day, until=last_school_day)]
 
 
-def write_json_file(target_dir, filename, json_obj):
-    os.makedirs(os.path.dirname(target_dir), exist_ok=True)
-    with open(os.path.join(target_dir, f"{filename}.json"), "w", encoding="utf8") as outfile:
+def write_json_file(out_path, json_obj):
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(out_path, "w", encoding="utf8") as outfile:
         json.dump(json_obj, outfile, indent=2, ensure_ascii=False)
 
 
@@ -62,14 +63,14 @@ def transform_to_special_date_if_applicable(entry, class_date, special_dates, is
     return entry
 
 
-def export_terminplan_from_dates(class_name, dates, special_dates, is_praktikum):
+def export_terminplan_from_dates(dates, special_dates, is_praktikum, out_path):
     terminplan = []
     for class_date in dates:
         entry = transform_to_special_date_if_applicable({
             "cells": [class_date.isoformat(), '', '', ''] if is_praktikum else [class_date.isoformat(), '', '']
         }, class_date, special_dates, is_praktikum)
         terminplan.append(entry)
-    write_json_file(TARGET_DIR, class_name, terminplan)
+    write_json_file(out_path, terminplan)
 
 
 def main():
@@ -77,10 +78,14 @@ def main():
     first_school_day = datetime.fromisoformat(manifest["firstSchoolDay"]).date()
     last_school_day = datetime.fromisoformat(manifest["lastSchoolDay"]).date()
     special_dates = special_dates_list_to_datetime(manifest["specialDates"])
-    for klasse in manifest["classes"]:
-        class_dates = generate_all_dates_for_class(first_school_day, last_school_day, manifest["classes"][klasse]["days"])
-        is_praktikum = manifest["classes"][klasse]["isPraktikum"] if "isPraktikum" in manifest["classes"][klasse] else False
-        export_terminplan_from_dates(klasse, class_dates, special_dates, is_praktikum)
+    default_filename = manifest["defaultFilename"]
+    for class_name in manifest["classes"]:
+        class_manifest = manifest["classes"][class_name]
+        class_dates = generate_all_dates_for_class(first_school_day, last_school_day, class_manifest["days"])
+        is_praktikum = class_manifest["isPraktikum"] if "isPraktikum" in class_manifest else False
+        out_path = TARGET_DIR / class_name / (class_manifest["filename"] if "filename" in class_manifest else default_filename)
+        export_terminplan_from_dates(class_dates, special_dates, is_praktikum, out_path)
+        print(f"Terminplan for {class_name} written to {out_path}")
 
 
 if __name__ == "__main__":

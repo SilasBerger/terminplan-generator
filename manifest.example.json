@@ -1,4 +1,5 @@
 {
+    "defaultFilename": "termine_fs26.json",
     "firstSchoolDay": "2026-02-02",
     "lastSchoolDay": "2026-07-03",
     "specialDates": [
@@ -9,8 +10,8 @@
             "thema": "Sportferien"
         },
         {
-            "dateFrom": "2026-03-12",
-            "inhalt": "xyz abwesend"
+            "dateFrom": "2026-03-08",
+            "inhalt": "Lehrperson abwesend"
         },
         {
             "type": "holiday",
@@ -38,8 +39,20 @@
         }
     ],
     "classes": {
-        "24Ga": ["Mon"],
-        "25Gk": ["Tue", "Fri"],
-        "25Fd": ["Wed", "Thu"]
+        "24Ga": {
+            "days": ["Mon", "Tue"]
+        },
+        "25Gp": {
+            "days": ["Wed"],
+            "filename": "einzellektion.json"
+        },
+        "25Gp-praktikum": {
+            "days": ["Thu"],
+            "isPraktikum": true,
+            "filename": "praktikum.json"
+        },
+        "24Fd": {
+            "days": ["Fri"]
+        }
     }
 }

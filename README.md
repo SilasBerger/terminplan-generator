@@ -1,5 +1,5 @@
 # Terminplan Template Generator
-A simple Terminplan template generator for classrooms.app / teaching-dev.
+A simple template file generator for the [Classrooms _Semesterplan_ component](https://github.com/SilasBerger/teaching-website/tree/main/website/components/Semesterplan).
 
 ## Usage
 - `python3 -m venv venv`
